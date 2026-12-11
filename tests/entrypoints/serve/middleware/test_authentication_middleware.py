@@ -153,3 +153,22 @@ def test_auto_discovered_unprotected_routes_no_auth(task_routes):
         assert resp.status_code == 200, (
             f"[{task}] {test_method} {test_path} should be accessible without token"
         )
+
+
+@pytest.mark.parametrize(
+    ("path", "headers", "status"),
+    [
+        ("/v1/messages", {"x-api-key": "valid-token"}, 200),
+        ("/v1/messages/count_tokens", {"x-api-key": "valid-token"}, 200),
+        ("/v1/messages", {"x-api-key": "wrong"}, 401),
+        ("/v1/chat/completions", {"x-api-key": "valid-token"}, 401),
+        (
+            "/v1/messages",
+            {"Authorization": "Bearer wrong", "x-api-key": "valid-token"},
+            401,
+        ),
+    ],
+)
+def test_anthropic_api_key(path, headers, status):
+    app = _create_app_with_mock_routes([(path, ["POST"])])
+    assert TestClient(app).post(path, headers=headers).status_code == status

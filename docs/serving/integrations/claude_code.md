@@ -46,13 +46,19 @@ ANTHROPIC_DEFAULT_HAIKU_MODEL=my-model \
 claude
 ```
 
+When vLLM is started with `--api-key`, supply the configured key.
+The Messages and token-counting endpoints accept the Anthropic SDK's
+`x-api-key` header. An explicit `Authorization` header takes precedence.
+For templates that read `enable_thinking`, enabled or adaptive thinking
+turns it on unless the request supplies its own thinking flag.
+
 The environment variables:
 
 | Variable                         | Description                                                           |
 | -------------------------------- | --------------------------------------------------------------------- |
 | `ANTHROPIC_BASE_URL`             | Points to your vLLM server (default port is 8000)                     |
-| `ANTHROPIC_API_KEY`              | Can be any value since vLLM doesn't require authentication by default |
-| `ANTHROPIC_AUTH_TOKEN`           | Is required. Can be any value.                                        |
+| `ANTHROPIC_API_KEY`              | Sent as `x-api-key`. Use the server key when authentication is enabled. |
+| `ANTHROPIC_AUTH_TOKEN`           | Sent as a Bearer token when set. Use the server key when authentication is enabled.                                        |
 | `ANTHROPIC_DEFAULT_OPUS_MODEL`   | Model name for Opus-tier requests                                     |
 | `ANTHROPIC_DEFAULT_SONNET_MODEL` | Model name for Sonnet-tier requests                                   |
 | `ANTHROPIC_DEFAULT_HAIKU_MODEL`  | Model name for Haiku-tier requests                                    |

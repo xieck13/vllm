@@ -752,10 +752,13 @@ class AnthropicServingMessages(OpenAIServingChat):
             # "none" clears enable_thinking for templates that honor it; models
             # that cannot disable thinking are configured with a low effort.
             req.reasoning_effort = disabled_thinking_effort
-        elif thinking.type == "enabled":
-            req.thinking_token_budget = thinking.budget_tokens
-        # "adaptive" pins nothing: the model chooses depth beneath the ceiling
-        # already set from output_config.effort.
+        elif thinking.type in ("enabled", "adaptive"):
+            kwargs = req.chat_template_kwargs or {}
+            if "thinking" not in kwargs and "enable_thinking" not in kwargs:
+                req.chat_template_kwargs = {**kwargs, "enable_thinking": True}
+            if thinking.type == "enabled":
+                req.thinking_token_budget = thinking.budget_tokens
+        # Adaptive thinking leaves the budget up to the model.
 
     @classmethod
     def _handle_output_config(

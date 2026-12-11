@@ -27,8 +27,12 @@ class AuthenticationMiddleware:
         self.app = app
         self.api_tokens = [hashlib.sha256(t.encode("utf-8")).digest() for t in tokens]
 
-    def verify_token(self, headers: Headers) -> bool:
+    def verify_token(self, headers: Headers, *, allow_api_key: bool = False) -> bool:
         authorization_header_value = headers.get("Authorization")
+        if authorization_header_value is None and allow_api_key:
+            api_key = headers.get("x-api-key")
+            if api_key:
+                authorization_header_value = f"Bearer {api_key}"
         if not authorization_header_value:
             return False
 
@@ -56,7 +60,13 @@ class AuthenticationMiddleware:
         url_path = scope["path"].removeprefix(root_path)
         headers = Headers(scope=scope)
         # Type narrow to satisfy mypy.
-        if url_path.startswith(GUARDED_PREFIX) and not self.verify_token(headers):
+        allow_api_key = scope["type"] == "http" and url_path in (
+            "/v1/messages",
+            "/v1/messages/count_tokens",
+        )
+        if url_path.startswith(GUARDED_PREFIX) and not self.verify_token(
+            headers, allow_api_key=allow_api_key
+        ):
             response = JSONResponse(content={"error": "Unauthorized"}, status_code=401)
             return response(scope, receive, send)
         return self.app(scope, receive, send)

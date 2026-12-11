@@ -2038,6 +2038,22 @@ class TestToolDefinitions:
 
 
 class TestThinkingConfig:
+    @pytest.mark.parametrize(
+        "thinking", [{"type": "enabled", "budget_tokens": 2048}, {"type": "adaptive"}]
+    )
+    @pytest.mark.parametrize("flag", [None, "thinking", "enable_thinking"])
+    def test_template_thinking_opt_in(self, thinking, flag):
+        kwargs = {flag: False} if flag else {}
+        req = AnthropicMessagesRequest(
+            model="test-model",
+            max_tokens=4096,
+            messages=[{"role": "user", "content": "Hello"}],
+            thinking=thinking,
+            chat_template_kwargs=kwargs,
+        )
+        expected = kwargs if flag else {"enable_thinking": True}
+        assert _convert(req).chat_template_kwargs == expected
+
     def test_absent_thinking_leaves_reasoning_untouched(self):
         """Requests without `thinking` must convert exactly as before."""
         request = _make_request([{"role": "user", "content": "Hello"}])
