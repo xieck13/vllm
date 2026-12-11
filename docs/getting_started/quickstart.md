@@ -94,6 +94,12 @@ This guide will help you quickly get started with vLLM to perform:
 
     Follow the installation instructions in the [vLLM Ascend quick start](https://docs.vllm.ai/projects/ascend/en/latest/quick_start.html).
 
+    The InfiX-V1-preview deployment on Ascend 950DT uses vLLM commit
+    `62d4bc3c7e33b1b6c906e233e6af2d3506c482ca` from the image, with the
+    fork's protocol changes in `c27a0cef60ecbae9b00ab2b95652162ce528eab6`.
+    The companion checkout, image digest and launch instructions are in the
+    [pinned 950DT deployment guide](https://github.com/xieck13/vllm-ascend/blob/1216a81d6085369f8d8993d8eabaf91144ea411b/docs/source/tutorials/models/InfiX-V1-preview.md).
+
     !!! note
         Ascend setup depends on your NPU hardware and CANN version. For supported versions, Docker images, and troubleshooting, please refer to the [vLLM Ascend documentation](https://docs.vllm.ai/projects/ascend/en/latest/).
 
